@@ -23,11 +23,20 @@ if printf '%s\n' "$message" | grep -Eiq '^[[:space:]]*(co-authored-by|generated-
   die 'Commit message must not contain attribution trailers.'
 fi
 require_cmd git git
-[[ "$(git rev-parse --show-toplevel 2>/dev/null || true)" == "$repo_root" ]] || die 'Project is not a git repository.'
+# Git for Windows prints the top folder as C:/..., while Git Bash's pwd says /c/...; cd + pwd -P makes both comparable.
+top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+[[ -n "$top" && "$(cd -- "$top" && pwd -P)" == "$repo_root" ]] || die 'Project is not a git repository.'
 [[ "$(git branch --show-current)" == main ]] || die 'The current branch must be main.'
 remote="$(git config --local --get remote.origin.url || true)"
-[[ "$remote" == git@github.com-ohyun:* ]] || die 'Origin must use git@github.com-ohyun:.'
-"$SCRIPT_DIR/setup-identity.sh" --verify
+# Two valid setups: the SSH alias (shared Mac) or plain HTTPS with a GitHub CLI login (own PC).
+case "$remote" in
+  git@github.com-ohyun:*) repo="${remote#git@github.com-ohyun:}" ;;
+  https://github.com/*) repo="${remote#https://github.com/}" ;;
+  *) die 'Origin must be git@github.com-ohyun:<owner>/<repo>.git or https://github.com/<owner>/<repo>.git.' ;;
+esac
+repo="${repo%.git}"
+# The SSH-alias setup has its own identity verifier; HTTPS copies do not ship it.
+if [[ -f "$SCRIPT_DIR/setup-identity.sh" ]]; then "$SCRIPT_DIR/setup-identity.sh" --verify; fi
 email="$(git config --local --get user.email || true)"
 [[ "$email" == *@users.noreply.github.com ]] || die 'Local user.email must be a student GitHub noreply address.'
 # Checks and optimization happen before staging, so failures do not create a commit.
@@ -46,6 +55,4 @@ if git log -1 --format=%B | grep -Eiq '^[[:space:]]*(co-authored-by|generated-by
   die 'Commit contains an attribution trailer; do not push.'
 fi
 git push
-repo="${remote#git@github.com-ohyun:}"
-repo="${repo%.git}"
 ok "Actions: https://github.com/$repo/actions"

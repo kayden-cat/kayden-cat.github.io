@@ -21,6 +21,9 @@ else warn 'not a git repo yet'; fi
 # Never initiate authentication just to display status.
 if [[ -x "$script_dir/gh.sh" && -d "$HOME/.config/gh-portfolio-student" ]]; then
   "$script_dir/gh.sh" auth status || warn 'Student GitHub authentication unavailable.'
+elif [[ ! -f "$script_dir/gh.sh" ]] && command -v gh >/dev/null 2>&1; then
+  # Own-PC copy: gh.sh is not shipped, so the normal gh login is the student's login.
+  gh auth status || warn 'GitHub login missing; run: gh auth login --web'
 else info 'Student GitHub status: not configured; skipped.'; fi
 if [[ -z "$site" && "$remote" =~ [:/]([A-Za-z0-9-]+)/([A-Za-z0-9-]+)\.github\.io(\.git)?$ ]]; then
   owner="${BASH_REMATCH[1]}"; repo_owner="${BASH_REMATCH[2]}"

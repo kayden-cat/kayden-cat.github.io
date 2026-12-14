@@ -35,10 +35,14 @@ before_total=0
 after_total=0
 stamp="$(date +%Y%m%d-%H%M%S)-$$"
 
+# Windows ffprobe.exe ends lines with CRLF and Git Bash keeps the \r, which breaks number
+# and codec comparisons; strip it (no-op on macOS). pipefail keeps ffprobe's exit status.
+probe() { ffprobe "$@" | tr -d '\r'; }
+
 # Ignore container and codec bookkeeping tags that ffmpeg itself must write.
 has_metadata() {
   local tags
-  tags="$(ffprobe -v error -show_entries format_tags:stream_tags -of default=noprint_wrappers=1 "$1")" || die "Cannot inspect metadata: $2"
+  tags="$(probe -v error -show_entries format_tags:stream_tags -of default=noprint_wrappers=1 "$1")" || die "Cannot inspect metadata: $2"
   printf '%s\n' "$tags" | grep -Eiv '^(TAG:)?(major_brand|minor_version|compatible_brands|encoder|handler_name|vendor_id|language)=|^$' | grep -q .
 }
 size_of() { wc -c < "$1" | tr -d ' '; }
@@ -66,8 +70,8 @@ has_faststart() {
 
 video_compliant() {
   local file="$1" relative="$2" height="$3" video audio
-  video="$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt -of csv=p=0 "$file")" || die "Cannot inspect video: $relative"
-  audio="$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$file")" || die "Cannot inspect audio: $relative"
+  video="$(probe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt -of csv=p=0 "$file")" || die "Cannot inspect video: $relative"
+  audio="$(probe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$file")" || die "Cannot inspect audio: $relative"
   [[ "$video" == h264,yuv420p && "$height" -le 1080 ]] || return 1
   if [[ -n "$audio" ]] && printf '%s\n' "$audio" | grep -qvx 'aac'; then return 1; fi
   has_faststart "$file" || return 1
@@ -90,7 +94,7 @@ replace_original() {
 process_file() {
   local file="$1" relative="${1#"$repo_root"/}" ext dims width height bytes temp new_size poster
   ext="${file##*.}"; ext="$(printf '%s' "$ext" | tr '[:upper:]' '[:lower:]')"
-  dims="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$file")" || die "Cannot inspect: $relative"
+  dims="$(probe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$file")" || die "Cannot inspect: $relative"
   width="${dims%%x*}"; height="${dims#*x}"
   [[ "$width" =~ ^[0-9]+$ && "$height" =~ ^[0-9]+$ ]] || die "Invalid dimensions: $relative"
   bytes="$(size_of "$file")"

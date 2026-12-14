@@ -17,7 +17,12 @@ warn() { printf '%s⚠️ %s%s\n' "$YELLOW" "$*" "$RESET" >&2; }
 fail() { printf '%s❌ %s%s\n' "$RED" "$*" "$RESET" >&2; }
 die() { fail "$*"; exit 1; }
 require_cmd() {
-  command -v "$1" >/dev/null 2>&1 || die "Missing $1; install with: brew install $2"
+  command -v "$1" >/dev/null 2>&1 && return 0
+  # Git Bash on Windows reports OSTYPE "msys"; tools there come from windows/setup.cmd, not Homebrew.
+  case "${OSTYPE:-}" in
+    msys*|cygwin*) die "Missing $1; double-click windows/setup.cmd to install the tools again." ;;
+    *) die "Missing $1; install with: brew install $2" ;;
+  esac
 }
 confirm() {
   local answer

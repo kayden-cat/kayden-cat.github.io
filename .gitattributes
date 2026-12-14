@@ -1,0 +1,7 @@
+# Keep line endings stable on every computer.
+# Bash scripts break if Windows adds CR characters, so text files stay LF everywhere.
+* text=auto eol=lf
+# Windows command files are the exception: cmd.exe and PowerShell expect CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run all pre-publish checks. Usage: check.sh [-h]. Requires Hugo, Ruby and ffmpeg.
+# Run all pre-publish checks. Usage: check.sh [-h]. Requires Hugo (Ruby optional).
 set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck disable=SC1091
@@ -9,6 +9,8 @@ case "${1:-}" in -h|--help) printf 'Usage: check.sh\nRun content, identity and b
 result=0; statuses=()
 for step in check-content check-identity build; do
   info "--- $step ---"
+  # The identity guard is a local-only tool; copies without it skip that step.
+  if [[ ! -f "$script_dir/$step.sh" ]]; then statuses+=(SKIP); continue; fi
   if "$script_dir/$step.sh"; then statuses+=(PASS); else statuses+=(FAIL); result=1; fi
 done
 printf '\n%-16s %s\n' 'CHECK' 'RESULT'

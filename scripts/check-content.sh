@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validate portfolio sources. Usage: check-content.sh [--strict].
-# Requirements: awk, Ruby (included on macOS). CONTENT_DIR overrides content/ for fixtures.
+# Requirements: awk; Ruby optional (included on macOS) for strict YAML checks. CONTENT_DIR overrides content/ for fixtures.
 set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck disable=SC1091
@@ -10,25 +10,34 @@ while (($#)); do
   case "$1" in -h|--help) printf 'Usage: check-content.sh [--strict]\nWarn about incomplete fields; --strict fails on TODOs.\n'; exit 0 ;; --strict) strict=1 ;; *) die "Unknown argument: $1" ;; esac
   shift
 done
-require_cmd ruby ruby
 require_cmd awk gawk
+# Ruby (preinstalled on macOS, absent in Git Bash on Windows) adds a strict YAML check.
+# Without it, only the --- markers are checked here; Hugo's build still rejects broken YAML.
+has_ruby=0
+command -v ruby >/dev/null 2>&1 && has_ruby=1
 content="${CONTENT_DIR:-$repo_root/content}"
 errors=0; warnings=0; todos=0
 error() { fail "$1"; errors=$((errors + 1)); }
 warning() { warn "$1"; warnings=$((warnings + 1)); }
 todo() { warning "$1"; todos=$((todos + 1)); }
 # Read only the YAML front matter, removing simple quotes and inline comments.
+# Each awk first drops a Windows line-ending CR, so files saved with CRLF (e.g. Notepad) still pass like Hugo accepts them.
 field() {
-  awk -v key="$2" 'NR==1 { if ($0 != "---") exit; next } /^---[[:space:]]*$/ { exit } $0 ~ "^" key ":[[:space:]]*" { sub("^[^:]*:[[:space:]]*", ""); sub(/[[:space:]]+#.*/, ""); gsub(/^[[:space:]\"\047]+|[[:space:]\"\047]+$/, ""); print; exit }' "$1"
+  awk -v key="$2" '{ sub(/\r$/, "") } NR==1 { if ($0 != "---") exit; next } /^---[[:space:]]*$/ { exit } $0 ~ "^" key ":[[:space:]]*" { sub("^[^:]*:[[:space:]]*", ""); sub(/[[:space:]]+#.*/, ""); gsub(/^[[:space:]\"\047]+|[[:space:]\"\047]+$/, ""); print; exit }' "$1"
 }
 front_valid() {
-  # Awk extracts only front matter; Ruby catches malformed YAML before Hugo does.
-  awk 'NR==1 {if ($0 != "---") exit 1; next} /^---[[:space:]]*$/ {found=1; exit} {print} END {if (!found) exit 1}' "$1" |
+  local front
+  # Awk extracts only front matter; Ruby (when present) catches malformed YAML before Hugo does.
+  front="$(awk '{sub(/\r$/, "")} NR==1 {if ($0 != "---") exit 1; next} /^---[[:space:]]*$/ {found=1; exit} {print} END {if (!found) exit 1}' "$1")" || return 1
+  ((has_ruby)) || return 0
+  printf '%s\n' "$front" |
     ruby -ryaml -e 'value = YAML.safe_load(STDIN.read); exit(value.is_a?(Hash) ? 0 : 1)' >/dev/null 2>&1
 }
 [[ -d "$content/works" ]] || die 'Missing content/works directory.'
-for category in paintings-drawings multimedia digital-graphics; do
-  dir="$content/works/$category"; count=0; before=$warnings
+# Every folder directly under content/works/ is a category, so adding or renaming one needs no edit here.
+for dir in "$content/works"/*/; do
+  [[ -d "$dir" ]] || continue
+  dir="${dir%/}"; category="$(basename "$dir")"; count=0; before=$warnings
   if [[ ! -f "$dir/_index.md" ]]; then error "$category: missing category index"; continue; fi
   if ! front_valid "$dir/_index.md"; then error "$category: invalid front matter"; continue; fi
   cover="$(field "$dir/_index.md" cover)"
@@ -62,8 +71,9 @@ for category in paintings-drawings multimedia digital-graphics; do
   printf '%-22s %3s works  %3s warnings\n' "$category" "$count" "$((warnings - before))"
 done
 [[ -f "$repo_root/static/ohyun-kwon-resume.pdf" ]] || error 'Missing static/ohyun-kwon-resume.pdf'
-# Ruby ships with macOS and validates YAML without adding a project dependency.
-if [[ ! -f "$repo_root/data/ec.yaml" ]] || ! ruby -ryaml -e 'YAML.load_file(ARGV.fetch(0))' "$repo_root/data/ec.yaml" >/dev/null 2>&1; then error 'Missing or invalid data/ec.yaml'; fi
+# Ruby validates YAML without adding a project dependency; without it the Hugo build is the YAML check.
+if [[ ! -f "$repo_root/data/ec.yaml" ]]; then error 'Missing data/ec.yaml'
+elif ((has_ruby)) && ! ruby -ryaml -e 'YAML.load_file(ARGV.fetch(0))' "$repo_root/data/ec.yaml" >/dev/null 2>&1; then error 'Invalid data/ec.yaml'; fi
 about="$content/about/index.md"
 if [[ ! -f "$about" ]]; then error 'Missing about/index.md'; elif ! front_valid "$about"; then error 'About: invalid front matter'; else
   profile="$(field "$about" profile_work)"

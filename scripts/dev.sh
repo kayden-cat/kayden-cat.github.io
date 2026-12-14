@@ -9,5 +9,6 @@ require_cmd hugo hugo
 # Hugo must load this site's configuration regardless of the caller's directory.
 # shellcheck disable=SC2154 # Provided by common.sh.
 cd -- "$repo_root"
-info 'Preview: http://localhost:1313'
-exec hugo server -D --navigateToChanged
+info 'Preview: http://localhost:1313 (first start can take a minute while images are resized; Ctrl+C stops it)'
+# --openBrowser opens the page once the server is ready, so nobody has to type the address.
+exec hugo server -D --navigateToChanged --openBrowser

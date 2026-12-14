@@ -14,6 +14,8 @@ Run these from the project folder in Terminal:
 | `./scripts/publish.sh "what I changed"` | Shrinks new images/videos, checks, saves, and uploads. The live site updates ~1 minute later |
 | `./scripts/status.sh` | Shows whether everything is saved and whether the live site is up |
 
+**On Windows:** double-click `windows\setup.cmd` once (installs Git, Hugo, FFmpeg, GitHub CLI and logs in to GitHub). Then double-click `windows\preview.cmd` to preview and `windows\publish.cmd` to publish. Any other script runs as `.\windows\run.cmd <name>`, for example `.\windows\run.cmd check`.
+
 ## Where things live
 
 ```text
