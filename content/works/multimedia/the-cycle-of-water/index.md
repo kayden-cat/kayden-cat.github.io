@@ -1,8 +1,8 @@
 ---
 title: "The Cycle of Water"
 year: "2026"
-medium: "video"
-dimensions: "" # TODO: dimensions
+medium: "Video"
+dimensions: "2 min 27 seconds"
 weight: 1
 ---
-This work explores water beyond its physical form, expanding its meaning through abstract interpretation and artistic questioning. Through exploring various instances and forms of water, from familiar domestic settings to natural bodies of water, the work questions the purpose behind its circulation and strives to find meaning behind its movement. Although water is something that constantly exists around, within, and amidst us through our daily lives, its presence becomes something we accept without question. Using familiar surroundings as a point of departure, the work expands the representation of water beyond its physical existence, contemplating its movement as a reflection of change, existence, and the relationship between things and their surroundings.
+This work explores water beyond mere physical form and expands its meaning through abstract interpretation and artistic questioning. Water is constantly around us, something that exists near, amidst, or even within us. As an urban resident, finding the opportunity to encounter pure, unprocessed water is difficult. Water flows through natural rivers, gets collected, processed, polluted, and released again as wastewater, undergoing a constant process of circulation. Not only in nature by itself, but from its purest form, to going through multiple forms of filtration, water is constantly in motion. By exploring sources of water from familiar settings like bathrooms, to natural bodies of water, I intend to question the purpose behind its endless circulation and strive to find meaning behind its movement. Delving deeply into the very nature of water, I contemplate its movement as a reflection of change, existence, representing the relationship between things and their surroundings.

@@ -2,7 +2,7 @@
 title: "Neglection"
 year: "2026"
 medium: "Acrylic markers, acrylic paint, pen, and cellophane on canvas"
-dimensions: "45.47 x 45.47 x 1.50 cm"
+dimensions: "17.9 × 17.9 × 0.59 inches"
 weight: 7
 ---
 This work is supposed to represent the problematic situation of certain parents neglecting their children. A clear contrast is shown between the two reflections. On the right side, the mother is taking selfies of herself, with more items, lighting, and focus on her, which show priority on herself over her child. On the left, the child is crying in the corner, with the theme of neglect reinforced through the disparate, dull, gloomy, lighting, and the single rattle toy. 

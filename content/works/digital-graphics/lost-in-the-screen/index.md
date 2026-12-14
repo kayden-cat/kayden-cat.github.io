@@ -1,8 +1,8 @@
 ---
 title: "Lost in the screen"
 year: "2026"
-medium: "" # TODO: medium
-dimensions: "" # TODO: dimensions
+medium: "Digital Artwork"
+dimensions: "4654 × 6437 px"
 weight: 16
 ---
 This work represents the sensation of being overwhelmed by excessive media stimuli and notifications. In the front of the screen, I used perspective to depict the phone as if it is protruding forward, and illustrated how the excessive amount of notifications cover the screen.
